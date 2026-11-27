@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block c %}
+<h1>Visitas agendadas</h1>
+<div class="card" style="overflow:auto"><table>
+  <tr><th>Quando<th>Chamado<th>Local<th>Solicitante</tr>
+  {% for r in rows %}
+  <tr><td class="{{ 'late' if r.prevista < hoje }}">{{ r.prevista|br }} {{ r.hora or '' }}
+    <td><a href="{{ url_for('chamados.detalhe', cid=r.chamado_id) }}">{{ r.codigo }}</a> <span class="tag">{{ r.prioridade }}</span>
+    <td>{{ r.local }}<div class="mut">{{ r.endereco or '' }}</div><td>{{ r.solicitante }}</tr>
+  {% else %}<tr><td colspan="4">Nenhuma visita pendente.</tr>{% endfor %}
+</table></div>
+{% endblock %}

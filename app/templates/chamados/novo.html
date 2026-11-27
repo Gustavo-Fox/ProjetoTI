@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block c %}
+<h1>Novo chamado</h1>
+<form method="post" enctype="multipart/form-data">{{ csrf() }}
+<div class="card"><h2>Chamado</h2><div class="g">
+  <div><label>Data de recebimento</label><input type="date" name="criada" value="{{ hoje }}" required></div>
+  <div><label>Categoria</label><select name="categoria_id">{% for c in cats %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}</select></div>
+  <div><label>Prioridade</label><select name="prioridade">{% for p in PRIORIDADES %}<option {{ 'selected' if p == 'Normal' }}>{{ p }}</option>{% endfor %}</select></div>
+  <div><label>Prazo (vazio = automático pela prioridade)</label><input type="date" name="prazo"></div>
+</div>
+<label>Descrição do problema</label><textarea name="descricao" rows="4" required></textarea></div>
+<div class="card"><h2>Solicitante e local</h2><div class="g">
+  <div><label>Solicitante</label><input name="solicitante" required></div>
+  <div><label>Telefone / ramal / WhatsApp</label><input name="contato"></div>
+  <div><label>Setor / unidade</label><select name="local_id" required>{% for l in locs %}<option value="{{ l.id }}" {{ 'selected' if l.id == loc_sel }}>{{ l.nome }}</option>{% endfor %}</select></div>
+</div>
+<label>Equipamento (opcional)</label><select name="equipamento_id"><option value="">Nenhum / não se aplica</option>
+  {% for e in eqs %}<option value="{{ e.id }}" {{ 'selected' if e.id == eq_sel }}>{{ e.tipo }} {{ e.patrimonio or 's/ patrimônio' }} - {{ e.descricao }} ({{ e.local }})</option>{% endfor %}</select>
+<p class="mut">Equipamento novo? Cadastre antes em <a href="{{ url_for('equipamentos.lista') }}">Equipamentos</a>.</p></div>
+<div class="card"><h2>Prints e documentos</h2><input type="file" name="arquivos" multiple>
+<p class="mut">Tipos aceitos: {{ ACEITOS }}. Imagens até 10 MB, PDF e Office até 20 MB, texto até 5 MB, zip até 30 MB. Máximo de 10 arquivos por envio.</p></div>
+<button>Abrir chamado</button></form>
+{% endblock %}

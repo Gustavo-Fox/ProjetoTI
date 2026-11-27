@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block titulo %}Chamados de TI{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<header>
+  <a class="logo" href="{{ url_for('chamados.index') }}">Chamados de TI · {{ ORGAO }}</a>
+  <nav>
+    <a href="{{ url_for('chamados.index') }}">Chamados</a>
+    <a href="{{ url_for('chamados.agenda') }}">Agenda</a>
+    <a href="{{ url_for('equipamentos.lista') }}">Equipamentos</a>
+    <a href="{{ url_for('descartes.lista') }}">Descarte</a>
+    <a href="{{ url_for('cadastros.locais') }}">Locais</a>
+    <a href="{{ url_for('cadastros.categorias') }}">Categorias</a>
+    <a href="{{ url_for('relatorios.relatorio') }}">Relatório</a>
+  </nav>
+  <a class="btn" href="{{ url_for('chamados.novo') }}">Novo chamado</a>
+</header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}
+    <div class="flash {{ cat }}">{{ m }}</div>
+  {% endfor %}{% endwith %}
+  {% block c %}{% endblock %}
+</main>
+<footer class="mut">
+  <a href="{{ url_for('relatorios.backup') }}">Baixar backup completo (.zip com banco e anexos)</a>
+</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</html>

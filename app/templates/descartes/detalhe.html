@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import seletor_equipamentos %}
+{% block c %}
+<h1>{{ d.codigo }} <span class="tag {{ 'ok' if d.status == 'Concluído' else ('c' if d.status == 'Cancelado') }}">{{ d.status }}</span></h1>
+
+{% if d.status == 'Cancelado' %}
+<div class="aviso cancelado"><b>Lote cancelado em {{ d.cancelada|br }}.</b> <span style="white-space:pre-wrap">Justificativa: {{ d.motivo_cancelamento }}</span></div>
+{% endif %}
+
+<div class="card"><div class="g">
+  <div><div class="mut">Abertura</div>{{ d.criada|br }}</div>
+  <div><div class="mut">Responsável técnico</div>{{ d.responsavel }}</div>
+  <div><div class="mut">Destino</div>{{ d.destino }}</div>
+  <div><div class="mut">Destinatário / empresa</div>{{ d.destinatario or '—' }}</div>
+  <div><div class="mut">Processo / termo nº</div>{{ d.processo or '—' }}</div>
+  <div><div class="mut">Conclusão</div>{{ (d.concluida|br) or '—' }}</div></div>
+  {% if d.obs %}<p style="white-space:pre-wrap">{{ d.obs }}</p>{% endif %}
+  <p class="acoes"><a class="btn" href="{{ url_for('descartes.pdf', did=d.id) }}" target="_blank">Gerar relatório em PDF</a>
+  {% if not editavel %}<span class="mut">O PDF reflete o estado atual do lote.</span>{% endif %}</p>
+  {% if editavel %}
+  <details class="sub"><summary>Editar dados do lote</summary>
+    <form method="post" action="{{ url_for('descartes.editar', did=d.id) }}">{{ csrf() }}<div class="g">
+      <div><label>Data de abertura</label><input type="date" name="criada" value="{{ d.criada }}" required></div>
+      <div><label>Responsável técnico</label><input name="responsavel" value="{{ d.responsavel or '' }}" required></div>
+      <div><label>Destino</label><select name="destino">{% for x in DESC_DESTINOS %}<option {{ 'selected' if x == d.destino }}>{{ x }}</option>{% endfor %}</select></div>
+      <div><label>Destinatário / empresa</label><input name="destinatario" value="{{ d.destinatario or '' }}"></div>
+      <div><label>Processo / termo nº</label><input name="processo" value="{{ d.processo or '' }}"></div></div>
+      <label>Observações</label><textarea name="obs" rows="2">{{ d.obs or '' }}</textarea><p><button class="s">Salvar dados</button></p></form></details>
+  {% endif %}
+</div>
+
+<form method="post" action="{{ url_for('descartes.salvar_itens', did=d.id) }}" class="card" style="overflow:auto">{{ csrf() }}
+  <h2>Equipamentos do lote ({{ itens|length }})</h2>
+  <table><tr><th>Nº<th>Patrimônio<th>Tipo<th>Marca / modelo<th>Série<th>Local de origem<th>Motivo<th>Condição{% if editavel %}<th>{% endif %}</tr>
+  {% for it in itens %}<tr><td>{{ loop.index }}<td>{{ it.patrimonio or '—' }}<td>{{ it.tipo }}<td>{{ it.descricao }}<td>{{ it.serie or '—' }}<td>{{ it.local or '—' }}
+    {% if editavel %}
+    <td><select name="motivo_{{ it.id }}">{% for x in DESC_MOTIVOS %}<option {{ 'selected' if x == it.motivo }}>{{ x }}</option>{% endfor %}</select>
+    <td><select name="condicao_{{ it.id }}">{% for x in DESC_CONDICOES %}<option {{ 'selected' if x == it.condicao }}>{{ x }}</option>{% endfor %}</select>
+    <td><button class="danger" formaction="{{ url_for('descartes.remover_item', iid=it.id) }}" data-confirm="Remover este item do lote?">Remover</button>
+    {% else %}<td>{{ it.motivo }}<td>{{ it.condicao }}{% endif %}</tr>
+  {% else %}<tr><td colspan="9">Nenhum equipamento neste lote ainda.</tr>{% endfor %}
+  </table>
+  {% if editavel and itens %}<p><button>Salvar motivo e condição dos itens</button></p>{% endif %}
+</form>
+
+{% if editavel %}
+<details class="card"><summary>Adicionar equipamentos do inventário</summary>
+  <form method="post" action="{{ url_for('descartes.adicionar_equipamentos', did=d.id) }}">{{ csrf() }}
+    <div class="g"><div><label>Motivo</label><select name="motivo">{% for x in DESC_MOTIVOS %}<option>{{ x }}</option>{% endfor %}</select></div>
+    <div><label>Condição</label><select name="condicao">{% for x in DESC_CONDICOES %}<option>{{ x }}</option>{% endfor %}</select></div></div>
+    {{ seletor_equipamentos(elegiveis) }}<p><button class="s">Adicionar selecionados</button></p></form></details>
+
+<details class="card"><summary>Adicionar item que não está no inventário</summary>
+  <form method="post" action="{{ url_for('descartes.adicionar_manual', did=d.id) }}">{{ csrf() }}<div class="g">
+    <div><label>Patrimônio</label><input name="patrimonio"></div>
+    <div><label>Tipo</label><select name="tipo">{% for t in EQ_TIPOS %}<option>{{ t }}</option>{% endfor %}</select></div>
+    <div><label>Marca / modelo</label><input name="descricao" required></div>
+    <div><label>Nº de série</label><input name="serie"></div>
+    <div><label>Local de origem</label><input name="local"></div>
+    <div><label>Motivo</label><select name="motivo">{% for x in DESC_MOTIVOS %}<option>{{ x }}</option>{% endfor %}</select></div>
+    <div><label>Condição</label><select name="condicao">{% for x in DESC_CONDICOES %}<option>{{ x }}</option>{% endfor %}</select></div></div>
+    <p><button class="s">Adicionar item</button></p></form></details>
+
+<div class="card"><h2>Concluir descarte</h2>
+  <p class="mut">Ao concluir, os equipamentos que vieram do inventário passam para "Baixado" e o lote não poderá mais ser alterado.</p>
+  <form method="post" action="{{ url_for('descartes.concluir', did=d.id) }}" data-confirm="Concluir o descarte? Os equipamentos serão baixados no inventário.">{{ csrf() }}
+    <div class="g"><div><label>Data da conclusão</label><input type="date" name="data" value="{{ hoje }}" required></div>
+    <div><label>Processo / termo nº (opcional)</label><input name="processo" value="{{ d.processo or '' }}"></div></div>
+    <p><button>Concluir descarte</button></p></form></div>
+
+<details class="card"><summary>Cancelar este lote</summary>
+  <p class="mut">O lote não é apagado. Os equipamentos voltam à situação em que estavam antes.</p>
+  <form method="post" action="{{ url_for('descartes.cancelar', did=d.id) }}" data-confirm="Cancelar este lote de descarte?">{{ csrf() }}
+    <label>Justificativa (mínimo {{ MOTIVO_MIN }} caracteres)</label><textarea name="motivo" rows="2" required minlength="{{ MOTIVO_MIN }}"></textarea>
+    <p><button class="danger">Cancelar lote</button></p></form></details>
+{% endif %}
+{% endblock %}

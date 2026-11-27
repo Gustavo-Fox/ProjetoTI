@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block c %}
+<h1>Equipamentos</h1>
+<form class="card" method="get"><div class="g">
+  <div><label>Busca</label><input name="q" value="{{ b }}" placeholder="Patrimônio, modelo, série, local"></div>
+  <div><label>Situação</label><select name="sit">
+    <option value="ativos" {{ 'selected' if sit == 'ativos' }}>Ativos (sem baixados)</option>
+    <option value="" {{ 'selected' if sit == '' }}>Todas</option>
+    {% for s in EQ_SIT %}<option {{ 'selected' if s == sit }}>{{ s }}</option>{% endfor %}</select></div>
+</div><p><button>Filtrar</button></p></form>
+<div class="card" style="overflow:auto"><table>
+  <tr><th>Patrimônio<th>Tipo<th>Marca / modelo<th>Série<th>Local<th>Situação<th>Chamados</tr>
+  {% for r in rows %}<tr><td><a href="{{ url_for('equipamentos.detalhe', eid=r.id) }}">{{ r.patrimonio or 's/ patrimônio' }}</a>
+    <td>{{ r.tipo }}<td>{{ r.descricao }}<td>{{ r.serie }}<td>{{ r.local or '—' }}
+    <td><span class="tag {{ 'c' if r.situacao == 'Baixado' }}">{{ r.situacao }}</span><td>{{ r.n }}</tr>
+  {% else %}<tr><td colspan="7">Nenhum equipamento encontrado.</tr>{% endfor %}
+</table></div>
+<form method="post" class="card">{{ csrf() }}<h2>Cadastrar equipamento</h2><div class="g">
+  <div><label>Nº de patrimônio</label><input name="patrimonio"></div>
+  <div><label>Tipo</label><select name="tipo">{% for t in EQ_TIPOS %}<option>{{ t }}</option>{% endfor %}</select></div>
+  <div><label>Marca / modelo</label><input name="descricao" required></div>
+  <div><label>Nº de série</label><input name="serie"></div>
+  <div><label>Local</label><select name="local_id"><option value="">—</option>{% for l in locs %}<option value="{{ l.id }}">{{ l.nome }}</option>{% endfor %}</select></div>
+</div>
+<label>Observações (configuração, IP, garantia...)</label><input name="obs"><p><button>Cadastrar equipamento</button></p></form>
+{% endblock %}

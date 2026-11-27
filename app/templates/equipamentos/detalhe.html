@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block c %}
+<h1>{{ e.tipo }} {{ e.patrimonio or 's/ patrimônio' }} <span class="tag {{ 'c' if e.situacao == 'Baixado' }}">{{ e.situacao }}</span></h1>
+<div class="card"><div class="g">
+  <div><div class="mut">Marca / modelo</div>{{ e.descricao }}</div>
+  <div><div class="mut">Nº de série</div>{{ e.serie or '—' }}</div>
+  <div><div class="mut">Local</div>{{ e.local or '—' }}</div></div>
+  {% if e.obs %}<p>{{ e.obs }}</p>{% endif %}
+  {% if desc %}<p class="mut">Último lote de descarte: <a href="{{ url_for('descartes.detalhe', did=desc.id) }}">{{ desc.codigo }}</a> ({{ desc.status }})</p>{% endif %}
+  {% if e.situacao != 'Baixado' %}<p><a class="btn" href="{{ url_for('chamados.novo', eq=e.id) }}">Abrir chamado para este equipamento</a></p>{% endif %}
+</div>
+<form method="post" action="{{ url_for('equipamentos.editar', eid=e.id) }}" class="card">{{ csrf() }}<h2>Atualizar cadastro</h2><div class="g">
+  {% if gerido %}<div><label>Situação</label><div class="tag" style="display:inline-block">{{ e.situacao }}</div>
+    <div class="mut">Controlada pelo módulo de descarte.</div></div>
+  {% else %}<div><label>Situação</label><select name="situacao">{% for s in EQ_SIT_EDITAVEIS %}<option {{ 'selected' if s == e.situacao }}>{{ s }}</option>{% endfor %}</select></div>{% endif %}
+  <div><label>Local</label><select name="local_id"><option value="">—</option>{% for l in locs %}<option value="{{ l.id }}" {{ 'selected' if l.id == e.local_id }}>{{ l.nome }}</option>{% endfor %}</select></div>
+</div><label>Observações</label><input name="obs" value="{{ e.obs or '' }}"><p><button>Salvar</button></p></form>
+<div class="card"><h2>Histórico de chamados</h2><table><tr><th>Código<th>Data<th>Categoria<th>Status<th>Problema</tr>
+  {% for r in rows %}<tr><td><a href="{{ url_for('chamados.detalhe', cid=r.id) }}">{{ r.codigo }}</a><td>{{ r.criada|br }}<td>{{ r.cat }}
+    <td><span class="tag {{ 'c' if r.status == 'Cancelado' }}">{{ r.status }}</span><td>{{ r.descricao }}</tr>
+  {% else %}<tr><td colspan="5">Nenhum chamado para este equipamento.</tr>{% endfor %}</table></div>
+{% endblock %}

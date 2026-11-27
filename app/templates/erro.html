@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block c %}
+<div class="card"><h1>Não foi possível concluir ({{ codigo }})</h1><p>{{ msg }}</p>
+<p><a class="btn s" href="javascript:history.back()">Voltar</a> <a class="btn" href="{{ url_for('chamados.index') }}">Ir para os chamados</a></p></div>
+{% endblock %}

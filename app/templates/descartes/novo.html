@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import seletor_equipamentos %}
+{% block c %}
+<h1>Novo lote de descarte</h1>
+<form method="post">{{ csrf() }}
+<div class="card"><h2>Dados do lote</h2><div class="g">
+  <div><label>Data de abertura</label><input type="date" name="criada" value="{{ hoje }}" required></div>
+  <div><label>Responsável técnico</label><input name="responsavel" required></div>
+  <div><label>Destino</label><select name="destino">{% for x in DESC_DESTINOS %}<option>{{ x }}</option>{% endfor %}</select></div>
+  <div><label>Destinatário / empresa</label><input name="destinatario" placeholder="Ex.: empresa de reciclagem, entidade beneficiada"></div>
+  <div><label>Processo / termo nº (opcional)</label><input name="processo"></div></div>
+  <label>Observações</label><textarea name="obs" rows="2"></textarea></div>
+<div class="card"><h2>Equipamentos do inventário</h2>
+  <div class="g"><div><label>Motivo (aplicado aos selecionados)</label><select name="motivo">{% for x in DESC_MOTIVOS %}<option>{{ x }}</option>{% endfor %}</select></div>
+  <div><label>Condição (aplicada aos selecionados)</label><select name="condicao">{% for x in DESC_CONDICOES %}<option>{{ x }}</option>{% endfor %}</select></div></div>
+  {{ seletor_equipamentos(elegiveis) }}
+  <p class="mut">Depois de criar o lote você pode ajustar motivo e condição de cada item e acrescentar itens que não estão no inventário.</p></div>
+<button>Criar lote</button></form>
+{% endblock %}

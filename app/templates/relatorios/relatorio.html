@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block c %}
+<h1>Relatório</h1>
+<form class="card" method="get"><div class="g">
+  <div><label>De</label><input type="date" name="de" value="{{ de }}"></div>
+  <div><label>Até</label><input type="date" name="ate" value="{{ ate }}"></div></div>
+  <p><button>Gerar</button> <a class="btn s" href="{{ url_for('relatorios.csv_chamados', de=de, ate=ate) }}">Exportar CSV (Excel)</a></p></form>
+<div class="g">
+  <div class="card"><div class="mut">Chamados abertos no período</div><div class="big">{{ abertos }}</div></div>
+  <div class="card"><div class="mut">Resolvidos no período</div><div class="big">{{ resolvidos }}</div></div>
+  <div class="card"><div class="mut">Cancelados no período</div><div class="big">{{ cancelados }}</div></div>
+  <div class="card"><div class="mut">Tempo médio de resolução</div><div class="big">{{ ('%.1f'|format(tmedio) ~ ' dias') if tmedio is not none else '—' }}</div></div>
+  <div class="card"><div class="mut">Horas de atendimento</div><div class="big">{{ horas }}</div></div>
+</div>
+<div class="g">
+  <div class="card"><h2>Por categoria</h2><table>{% for r in porcat %}<tr><td>{{ r.nome }}<td>{{ r.n }}</tr>{% else %}<tr><td>—</tr>{% endfor %}</table></div>
+  <div class="card"><h2>Por setor / unidade</h2><table>{% for r in porloc %}<tr><td>{{ r.nome }}<td>{{ r.n }}</tr>{% else %}<tr><td>—</tr>{% endfor %}</table></div>
+  <div class="card"><h2>Equipamentos com mais chamados</h2><table>{% for r in poreq %}<tr><td><a href="{{ url_for('equipamentos.detalhe', eid=r.id) }}">{{ r.tipo }} {{ r.patrimonio or '' }}</a> <span class="mut">{{ r.descricao }}</span><td>{{ r.n }}</tr>{% else %}<tr><td>—</tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

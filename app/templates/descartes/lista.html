@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block c %}
+<h1>Descarte de equipamentos</h1>
+<p><a class="btn" href="{{ url_for('descartes.novo') }}">Novo lote de descarte</a></p>
+<div class="card" style="overflow:auto"><table>
+  <tr><th>Código<th>Abertura<th>Responsável<th>Destino<th>Itens<th>Situação<th>PDF</tr>
+  {% for r in rows %}<tr><td><a href="{{ url_for('descartes.detalhe', did=r.id) }}">{{ r.codigo }}</a><td>{{ r.criada|br }}<td>{{ r.responsavel }}<td>{{ r.destino }}<td>{{ r.n }}
+    <td><span class="tag {{ 'ok' if r.status == 'Concluído' else ('c' if r.status == 'Cancelado') }}">{{ r.status }}</span>
+    <td><a href="{{ url_for('descartes.pdf', did=r.id) }}" target="_blank">Gerar PDF</a></tr>
+  {% else %}<tr><td colspan="7">Nenhum lote de descarte ainda. <a href="{{ url_for('descartes.novo') }}">Criar o primeiro</a></tr>{% endfor %}
+</table></div>
+<p class="mut">Um lote reúne os equipamentos que serão descartados juntos. Ao concluir, os equipamentos do inventário passam para "Baixado" e o relatório em PDF fica pronto para assinatura.</p>
+{% endblock %}

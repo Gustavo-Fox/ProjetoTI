@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block c %}
+<h1>Setores e unidades</h1>
+<div class="card" style="overflow:auto"><table><tr><th>Nome<th>Endereço<th>Telefone<th>Equipamentos<th>Chamados</tr>
+  {% for r in rows %}<tr><td>{{ r.nome }}<td>{{ r.endereco or '' }}<td>{{ r.telefone or '' }}<td>{{ r.ne }}<td>{{ r.n }}</tr>{% endfor %}</table></div>
+<form method="post" class="card">{{ csrf() }}<h2>Adicionar setor ou unidade</h2><div class="g">
+  <div><label>Nome</label><input name="nome" required placeholder="Ex.: Escola Municipal Centro"></div>
+  <div><label>Endereço</label><input name="endereco"></div><div><label>Telefone</label><input name="telefone"></div></div>
+  <p><button>Adicionar</button></p></form>
+{% endblock %}

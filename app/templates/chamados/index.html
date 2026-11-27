@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block c %}
+<h1>Chamados</h1>
+<div class="g">
+  <div class="card"><div class="mut">Em aberto</div><div class="big">{{ abertos }}</div></div>
+  <div class="card"><div class="mut">Com prazo vencido</div><div class="big {{ 'late' if vencidos }}">{{ vencidos }}</div></div>
+  <div class="card"><div class="mut">Visitas de hoje ou atrasadas</div><div class="big {{ 'late' if visitas }}">{{ visitas }}</div></div>
+</div>
+<form class="card" method="get"><div class="g">
+  <div><label>Busca</label><input name="q" value="{{ b }}" placeholder="Código, solicitante, local, patrimônio, texto"></div>
+  <div><label>Status</label><select name="status">
+    <option value="abertos" {{ 'selected' if st == 'abertos' }}>Em aberto</option>
+    <option value="" {{ 'selected' if st == '' }}>Todos</option>
+    {% for s in STATUS_FILTRO %}<option {{ 'selected' if s == st }}>{{ s }}</option>{% endfor %}
+  </select></div>
+  <div><label>Categoria</label><select name="cat"><option value="">Todas</option>
+    {% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if c.id|string == cat }}>{{ c.nome }}</option>{% endfor %}</select></div>
+  <div><label>Local</label><select name="loc"><option value="">Todos</option>
+    {% for l in locs %}<option value="{{ l.id }}" {{ 'selected' if l.id|string == loc }}>{{ l.nome }}</option>{% endfor %}</select></div>
+</div><p><button>Filtrar</button></p></form>
+<div class="card" style="overflow:auto"><table>
+  <tr><th>Código<th>Recebido<th>Prioridade<th>Categoria<th>Local / solicitante<th>Equipamento<th>Status<th>Prazo<th>Próxima visita</tr>
+  {% for r in rows %}
+  <tr>
+    <td><a href="{{ url_for('chamados.detalhe', cid=r.id) }}">{{ r.codigo }}</a>
+    <td>{{ r.criada|br }}
+    <td><span class="tag {{ 'u' if r.prioridade in ('Urgente', 'Alta') }}">{{ r.prioridade }}</span>
+    <td>{{ r.cat }}
+    <td>{{ r.local }}<div class="mut">{{ r.solicitante }}</div>
+    <td>{% if r.equipamento_id %}<a href="{{ url_for('equipamentos.detalhe', eid=r.equipamento_id) }}">{{ r.etipo }} {{ r.patrimonio or '' }}</a>{% else %}—{% endif %}
+    <td><span class="tag {{ 'c' if r.status == 'Cancelado' }}">{{ r.status }}</span>
+    <td class="{{ 'late' if r.prazo and r.prazo < hoje and r.status not in ('Resolvido', 'Cancelado') }}">{{ (r.prazo|br) or '—' }}
+    <td class="{{ 'late' if r.prox and r.prox < hoje }}">{{ (r.prox|br) or '—' }}
+  </tr>
+  {% else %}<tr><td colspan="9">Nenhum chamado encontrado. <a href="{{ url_for('chamados.novo') }}">Abrir um chamado</a></tr>{% endfor %}
+</table></div>
+{% endblock %}
